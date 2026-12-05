@@ -1,4 +1,6 @@
-# A Tiempo — CHICHOS UNALM · Data League 2026 · Reto 1
+# A Tiempo — CHICHOS UNALM 
+## Data League 2026 
+### Reto 1
 
 Le decimos al asesor **a quién llamar este mes**, antes que la competencia.
 
