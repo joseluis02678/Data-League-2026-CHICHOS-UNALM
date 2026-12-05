@@ -14,7 +14,7 @@ import pandas as pd
 import streamlit as st
 
 st.set_page_config(page_title="A Tiempo", page_icon="⏰", layout="wide")
-DATOS = Path(__file__).parent / "datos"
+DATOS = Path(__file__).resolve().parent.parent / "datos"
 
 
 # ---------------------------------------------------------------- datos
