@@ -1,59 +1,84 @@
-# A Tiempo — CHICHOS UNALM 
-## Data League 2026 
-### Reto 1
+# A Tiempo — Copiloto Comercial Predictivo
+**Data League 2026 · Reto 1** | **Equipo:** CHICHOS UNALM
 
-Le decimos al asesor **a quién llamar este mes**, antes que la competencia.
+> Priorizamos **a quién llamar este mes** antes que la competencia, combinando probabilidad de colocación de crédito de consumo con explicabilidad comercial.
 
-## Problema
-Predecir la probabilidad de que cada cliente tome un **crédito de consumo el próximo mes**, usando su información en el sistema financiero (deudas, tarjetas, número de entidades, vencimientos, clasificación) y datos demográficos.
+---
 
-## Métrica (envío elegido en Kaggle: `envio_B_historial_leve`)
-| Métrica | Valor |
-|---|---|
-| ROC-AUC público (Kaggle) | **0.723665** |
-| ROC-AUC privado (Kaggle) | **0.729591** (puesto 10) |
-| ROC-AUC validación sin fuga (may–jun → ago) | ~0.72 |
+## 1. Problema de negocio
+Predecir la probabilidad de que cada cliente tome un **crédito de consumo el próximo mes** a partir de su comportamiento en el sistema financiero (endeudamiento, uso de tarjetas, número de entidades, vencimientos y calificación SBS) y variables sociodemográficas, optimizando la gestión de los asesores comerciales.
 
-El notebook `notebooks/pipeline_B_colab.ipynb` genera el archivo de envío que obtiene esta métrica.
+---
 
-## Estructura del repositorio
+## 2. Métricas y reproducibilidad (`envio_B_historial_leve.csv`)
+El archivo oficial de envío se genera ejecutando `notebooks/pipeline_B_colab.ipynb` con semillas fijas:
+
+| Métrica | Valor | Observación |
+|---|---|---|
+| **ROC-AUC Público (Kaggle)** | **0.723665** | Envío oficial elegido |
+| **ROC-AUC Privado (Kaggle)** | **0.729591** | **Top 10** en Leaderboard |
+| **ROC-AUC Validación sin fuga** | **~0.7215** | Entrenamiento may–jun → evaluación agosto |
+
+---
+
+## 3. Estructura del repositorio
+```text
+├── data/                        # Carpeta vacía: colocar aquí entrenamiento.csv, prueba.csv y plantilla_envio.csv
+├── datos/                       # Datos ligeros preprocesados para ejecutar el MVP directamente
+├── notebooks/
+│   └── pipeline_B_colab.ipynb   # Limpieza, ingeniería de variables, validación temporal y ensamble final
+├── src/
+│   ├── preparar_datos.py        # Pipeline de preparación de cartera para el aplicativo
+│   └── app.py                   # MVP "A Tiempo" en Streamlit (lista priorizada de llamadas)
+├── .streamlit/                  # Configuración visual del aplicativo
+├── A_Tiempo_pitch_FINAL-1.pptx  # Presentación ejecutiva (Pitch de 6 minutos)
+├── requirements.txt             # Librerías y versiones requeridas
+└── README.md                    # Documentación general del proyecto
 ```
-data/            Vacía. Aquí se colocan los archivos de train y test (no se publican por las bases).
-notebooks/       pipeline_B_colab.ipynb: preparación, modelo y predicción (reproduce el envío).
-app/             MVP "A Tiempo" en Streamlit (lista de llamadas para el asesor).
-requirements.txt Librerías y versiones.
-README.md        Este archivo.
-```
 
-## Cómo reproducir el envío (paso a paso)
-1. Abrir `notebooks/pipeline_B_colab.ipynb` en Google Colab.
-2. Subir a `/content/` los archivos de entrenamiento y prueba de la competencia (o un zip con ellos).
-3. Ejecutar todas las celdas en orden (*Entorno de ejecución → Ejecutar todas*). La primera celda instala `catboost`.
-4. Se genera el CSV de envío (`ID`, probabilidad), listo para subir a Kaggle.
+---
 
-Semillas fijas en el notebook para reproducibilidad.
+## 4. Cómo reproducir el envío paso a paso
+1. **Colocar los datos:** Descargar los archivos de la competencia (`entrenamiento.csv`, `prueba.csv` y `plantilla_envio.csv`) y guardarlos dentro de la carpeta **`data/`**.
+2. **Instalar dependencias:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. **Ejecutar el notebook:** Abrir `notebooks/pipeline_B_colab.ipynb` (en Jupyter local o Google Colab) y correr todas las celdas en orden (*Run All*). El código detecta automáticamente la carpeta `data/`.
+4. **Resultado:** Se generará el archivo `envios/envio_B_historial_leve.csv` con las 68,248 predicciones ordenadas según `plantilla_envio.csv`.
 
-## Modelo
-- Ensamble por promedio de rangos de **LightGBM + XGBoost + CatBoost**, regularizados y con pocos árboles.
-- Variables de deuda, uso de tarjeta, número de entidades y vencimientos, más variables de tiempo.
-- Ajuste leve por historial del cliente (variante B).
-- **Validación sin fuga:** los mismos clientes se repiten entre meses; validar con meses vecinos infla el AUC (~0.80). Entrenamos con may–jun y validamos en meses posteriores (~0.72), coherente con Kaggle.
+---
 
-## MVP: app A Tiempo (Streamlit)
+## 5. Metodología y enfoque técnico
+* **Vinculación de clientes y validación sin fuga (*Leak-Free*):** Los mismos clientes reaparecen entre meses consecutivos; validar con meses adyacentes infla artificialmente el AUC (~0.80) por memorización. Entrenamos en **mayo–junio** y validamos en **agosto** (~0.72), logrando coherencia directa con el puntaje real de Kaggle.
+* **Ingeniería de variables:** Ratios de carga financiera sobre ingreso, concentración de deuda en la entidad (*Share of Wallet*), dinámica mes a mes (`D_*`) y ajuste calibrado por historial reciente (variante B).
+* **Ensamble:** Promedio por rangos (*Rank Averaging*) de **LightGBM** (optimizado con Optuna) + **XGBoost** + **CatBoost** con múltiples semillas.
+
+---
+
+## 6. MVP: Copiloto Comercial en Streamlit (`src/app.py`)
+El aplicativo traduce las probabilidades en acción comercial: muestra al asesor la cartera ordenada por propensión, los factores explicativos de cada cliente, un guion sugerido de contacto y la proyección de desembolsos esperados.
+
+Para ejecutarlo localmente desde la raíz del proyecto:
 ```bash
-cd app
 pip install -r requirements.txt
-python preparar_datos.py     # genera los datos de la app a partir de train y test en data/
-python -m streamlit run app.py
+# Opcional: regenerar datos del MVP si colocaste train/test en data/
+# python src/preparar_datos.py
+streamlit run src/app.py
 ```
-La app muestra al asesor la lista de clientes ordenada por probabilidad, el motivo de cada uno, un mensaje sugerido y los desembolsos esperados.
 
-**Resultados en validación:** llamando al 20% de clientes se capta el 41% de los créditos (azar: 20%); 2.5 llamadas por desembolso (azar: 5.2); desembolsos estimados 12,593 vs 13,267 reales (5% de error).
+**Impacto comercial en validación:**
+* Llamando solo al **20 %** superior de la cartera se capta el **41 %** de los desembolsos (vs. 20 % al azar).
+* Eficiencia de **2.5 llamadas por desembolso** (vs. 5.2 sin modelo).
+* Calibración de volumen: **12,593** desembolsos estimados vs. **13,267** reales (~5 % de error).
 
-## Uso responsable
-- AUC similar por género (F 0.751 / M 0.739) y por grupos de edad (0.71–0.76).
-- El modelo prioriza; el asesor decide y la aprobación del crédito sigue la evaluación de riesgo del banco.
-- Se usó IA como apoyo en el código.
+---
+
+## 7. Uso responsable y ética
+* **Equidad:** Desempeño consistente por género (F: `0.751` / M: `0.739`) y rangos etarios (`0.71 – 0.76`), excluyendo atributos sensibles de las explicaciones al asesor para evitar sesgos.
+* **Gobernanza:** El modelo prioriza la gestión comercial; la decisión de contacto pertenece al asesor y la aprobación crediticia sigue íntegramente las políticas de riesgo del banco.
+
+---
 
 ## Equipo
-CHICHOS UNALM — Universidad Nacional Agraria La Molina.
+**CHICHOS UNALM** — Universidad Nacional Agraria La Molina (Lima, Perú).
