@@ -1,0 +1,7 @@
+streamlit>=1.50
+pandas>=2.0
+numpy
+altair>=5
+# solo para preparar_datos.py
+lightgbm>=4.0
+scikit-learn
