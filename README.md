@@ -28,7 +28,7 @@ El archivo oficial de envío se genera ejecutando `notebooks/pipeline_B_colab.ip
 El aplicativo traduce las probabilidades en acción comercial: muestra al asesor la cartera ordenada por propensión, los factores explicativos de cada cliente, un guion sugerido de contacto y la proyección de desembolsos esperados.
 
 ### Vista principal: Lista priorizada de llamadas y explicabilidad por cliente
-![Vista principal del MVP A Tiempo en Streamlit](assets/Aplicacion-Streamlit.png)
+![Vista principal del MVP A Tiempo en Streamlit](assets/Aplicacion-Streamlit-v2.png)
 
 ### Simulación de campaña y gestión comercial
 ![Módulo de planificación y gestión comercial en Streamlit](assets/Aplicacion-Streamlit-2.png)
