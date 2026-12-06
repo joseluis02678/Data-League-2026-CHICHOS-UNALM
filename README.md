@@ -19,10 +19,45 @@ El archivo oficial de envío se genera ejecutando `notebooks/pipeline_B_colab.ip
 | **ROC-AUC Privado (Kaggle)** | **0.729591** | **Top 10** en Leaderboard |
 | **ROC-AUC Validación sin fuga** | **~0.7215** | Entrenamiento may–jun → evaluación agosto |
 
+### Posición oficial en el Leaderboard Privado (Top 10)
+![Leaderboard Privado Kaggle - Top 10 CHICHOS UNALM](assets/Semifinales-Kaggle.png)
+
 ---
 
-## 3. Estructura del repositorio
+## 3. MVP: Copiloto Comercial en Streamlit (`src/app.py`)
+El aplicativo traduce las probabilidades en acción comercial: muestra al asesor la cartera ordenada por propensión, los factores explicativos de cada cliente, un guion sugerido de contacto y la proyección de desembolsos esperados.
+
+### Vista principal: Lista priorizada de llamadas y explicabilidad por cliente
+![Vista principal del MVP A Tiempo en Streamlit](assets/Aplicacion-Streamlit.png)
+
+### Simulación de campaña y gestión comercial
+![Módulo de planificación y gestión comercial en Streamlit](assets/Aplicacion-Streamlit-2.png)
+
+**Impacto comercial en validación:**
+- Llamando solo al **20 %** superior de la cartera se capta el **41 %** de los desembolsos (vs. 20 % al azar).
+- Eficiencia de **2.5 llamadas por desembolso** (vs. 5.2 sin modelo).
+- Calibración de volumen: **12,593** desembolsos estimados vs. **13,267** reales (~5 % de error).
+
+Para ejecutarlo localmente desde la raíz del proyecto:
+```bash
+pip install -r requirements.txt
+# Opcional: regenerar datos del MVP si colocaste train/test en data/
+# python src/preparar_datos.py
+streamlit run src/app.py
+```
+
+---
+
+## 4. Metodología y enfoque técnico
+- **Vinculación de clientes y validación sin fuga (*Leak-Free*):** Los mismos clientes reaparecen entre meses consecutivos; validar con meses adyacentes infla artificialmente el AUC (~0.80) por memorización. Entrenamos en **mayo–junio** y validamos en **agosto** (~0.72), logrando coherencia directa con el puntaje real de Kaggle.
+- **Ingeniería de variables:** Ratios de carga financiera sobre ingreso, concentración de deuda en la entidad (*Share of Wallet*), dinámica mes a mes (`D_*`) y ajuste calibrado por historial reciente (variante B).
+- **Ensamble:** Promedio por rangos (*Rank Averaging*) de **LightGBM** (optimizado con Optuna) + **XGBoost** + **CatBoost** con múltiples semillas.
+
+---
+
+## 5. Estructura del repositorio
 ```text
+├── assets/                      # Capturas del MVP en Streamlit y resultados en Kaggle
 ├── data/                        # Carpeta vacía: colocar aquí entrenamiento.csv, prueba.csv y plantilla_envio.csv
 ├── datos/                       # Datos ligeros preprocesados para ejecutar el MVP directamente
 ├── notebooks/
@@ -38,7 +73,7 @@ El archivo oficial de envío se genera ejecutando `notebooks/pipeline_B_colab.ip
 
 ---
 
-## 4. Cómo reproducir el envío paso a paso
+## 6. Cómo reproducir el envío paso a paso
 1. **Colocar los datos:** Descargar los archivos de la competencia (`entrenamiento.csv`, `prueba.csv` y `plantilla_envio.csv`) y guardarlos dentro de la carpeta **`data/`**.
 2. **Instalar dependencias:**
    ```bash
@@ -49,36 +84,16 @@ El archivo oficial de envío se genera ejecutando `notebooks/pipeline_B_colab.ip
 
 ---
 
-## 5. Metodología y enfoque técnico
-* **Vinculación de clientes y validación sin fuga (*Leak-Free*):** Los mismos clientes reaparecen entre meses consecutivos; validar con meses adyacentes infla artificialmente el AUC (~0.80) por memorización. Entrenamos en **mayo–junio** y validamos en **agosto** (~0.72), logrando coherencia directa con el puntaje real de Kaggle.
-* **Ingeniería de variables:** Ratios de carga financiera sobre ingreso, concentración de deuda en la entidad (*Share of Wallet*), dinámica mes a mes (`D_*`) y ajuste calibrado por historial reciente (variante B).
-* **Ensamble:** Promedio por rangos (*Rank Averaging*) de **LightGBM** (optimizado con Optuna) + **XGBoost** + **CatBoost** con múltiples semillas.
-
----
-
-## 6. MVP: Copiloto Comercial en Streamlit (`src/app.py`)
-El aplicativo traduce las probabilidades en acción comercial: muestra al asesor la cartera ordenada por propensión, los factores explicativos de cada cliente, un guion sugerido de contacto y la proyección de desembolsos esperados.
-
-Para ejecutarlo localmente desde la raíz del proyecto:
-```bash
-pip install -r requirements.txt
-# Opcional: regenerar datos del MVP si colocaste train/test en data/
-# python src/preparar_datos.py
-streamlit run src/app.py
-```
-
-**Impacto comercial en validación:**
-* Llamando solo al **20 %** superior de la cartera se capta el **41 %** de los desembolsos (vs. 20 % al azar).
-* Eficiencia de **2.5 llamadas por desembolso** (vs. 5.2 sin modelo).
-* Calibración de volumen: **12,593** desembolsos estimados vs. **13,267** reales (~5 % de error).
-
----
-
 ## 7. Uso responsable y ética
-* **Equidad:** Desempeño consistente por género (F: `0.751` / M: `0.739`) y rangos etarios (`0.71 – 0.76`), excluyendo atributos sensibles de las explicaciones al asesor para evitar sesgos.
-* **Gobernanza:** El modelo prioriza la gestión comercial; la decisión de contacto pertenece al asesor y la aprobación crediticia sigue íntegramente las políticas de riesgo del banco.
+- **Equidad:** Desempeño consistente por género (F: `0.751` / M: `0.739`) y rangos etarios (`0.71 – 0.76`), excluyendo atributos sensibles de las explicaciones al asesor para evitar sesgos.
+- **Gobernanza:** El modelo prioriza la gestión comercial; la decisión de contacto pertenece al asesor y la aprobación crediticia sigue íntegramente las políticas de riesgo del banco.
 
 ---
 
-## Equipo
-**CHICHOS UNALM** — Universidad Nacional Agraria La Molina (Lima, Perú).
+## Equipo — CHICHOS UNALM
+Universidad Nacional Agraria La Molina (Lima, Perú)
+
+- **José Luis Garay Ramos**
+- **Paola Condor Montes**
+- **Alexander Villanueva Huamani**
+- **Aaron Paolo Saavedra Quispe**
