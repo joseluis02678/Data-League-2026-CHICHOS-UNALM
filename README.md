@@ -31,7 +31,7 @@ El aplicativo traduce las probabilidades en acción comercial: muestra al asesor
 ![Vista principal del MVP A Tiempo en Streamlit](assets/Aplicacion-Streamlit-v2.png)
 
 ### Simulación de campaña y gestión comercial
-![Módulo de planificación y gestión comercial en Streamlit](assets/Aplicacion-Streamlit-2.png)
+![Módulo de planificación y gestión comercial en Streamlit](assets/Aplicacion-Streamlit-2-v2.png)
 
 **Impacto comercial en validación:**
 - Llamando solo al **20 %** superior de la cartera se capta el **41 %** de los desembolsos (vs. 20 % al azar).
