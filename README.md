@@ -20,7 +20,7 @@ El archivo oficial de envío se genera ejecutando `notebooks/pipeline_B_colab.ip
 | **ROC-AUC Validación sin fuga** | **~0.7215** | Entrenamiento may–jun → evaluación agosto |
 
 ### Posición oficial en el Leaderboard Privado (Top 10)
-![Leaderboard Privado Kaggle - Top 10 CHICHOS UNALM](assets/Semifinales-Kaggle.png)
+![Leaderboard Privado Kaggle - Top 10 CHICHOS UNALM](assets/Semifinales-Kaggle-2.png)
 
 ---
 
